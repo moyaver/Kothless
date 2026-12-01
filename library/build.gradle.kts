@@ -1,117 +1,92 @@
-import com.vanniktech.maven.publish.SonatypeHost
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.vanniktech.mavenPublish)
 }
 
 group = "io.yavero"
-version = "1.0.0"
+version = "0.1.0"
 
 kotlin {
-    androidTarget {
-        publishLibraryVariants("release", "debug")
+    explicitApi()
+
+    android {
+        namespace = "io.yavero.kothless"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+
+        withHostTest {}
+
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+            jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    iosX64()
+
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
     iosArm64()
     iosSimulatorArm64()
 
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation(libs.ktor.client.core)
-                implementation(libs.kotlinx.coroutines)
-            }
+        commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(libs.kotlin.test)
-                implementation(libs.ktor.client.mock)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
-        val androidMain by getting {
-            dependencies {
-                implementation(libs.ktor.client.okhttp)
-                implementation(libs.core)
-                implementation(libs.fragment.ktx)
-                implementation(libs.androidx.biometric.ktx)
-            }
-        }
-        val iosMain by creating {
-            dependsOn(commonMain)
-        }
-        val iosTest by creating {
-            dependsOn(commonTest)
-        }
-        val iosX64Main by getting {
-            dependsOn(iosMain)
-        }
-        val iosArm64Main by getting {
-            dependsOn(iosMain)
-        }
-        val iosSimulatorArm64Main by getting {
-            dependsOn(iosMain)
-        }
-        val iosX64Test by getting {
-            dependsOn(iosTest)
-        }
-        val iosArm64Test by getting {
-            dependsOn(iosTest)
-        }
-        val iosSimulatorArm64Test by getting {
-            dependsOn(iosTest)
-        }
-    }
-}
-
-android {
-    namespace = "io.yavero.kothless"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
 mavenPublishing {
-    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent ||
+        providers.environmentVariable("ORG_GRADLE_PROJECT_signingInMemoryKey").isPresent
+    ) {
+        signAllPublications()
+    }
 
-    coordinates("io.yavero", "kothless", "1.0.0")
+    coordinates(
+        groupId = group.toString(),
+        artifactId = "kothless",
+        version = version.toString(),
+    )
 
     pom {
-        name = "Kothless"
-        description = "A Kotlin Multiplatform library for passwordless authentication."
-        inceptionYear = "2024"
-        url = "https://github.com/mhammadjaber00/Kothless"
+        name.set("Kothless")
+        description.set(
+            "Device-bound ECDSA P-256 hardware key signing and challenge-response authentication " +
+                "for Kotlin Multiplatform (Android Keystore, iOS Secure Enclave, and JVM).",
+        )
+        inceptionYear.set("2024")
+        url.set("https://github.com/moyaver/Kothless")
 
         licenses {
             license {
-                name = "Apache License 2.0"
-                url = "https://www.apache.org/licenses/LICENSE-2.0.html"
-                distribution = "repo"
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
         }
 
         developers {
             developer {
-                id = "mhammadjaber00"
-                name = "Mohammad Jaber"
-                url = "https://github.com/mhammadjaber00"
+                id.set("moyaver")
+                name.set("Mohammad Jaber")
+                url.set("https://github.com/moyaver")
             }
         }
 
         scm {
-            url = "https://github.com/mhammadjaber00/Kothless"
-            connection = "scm:git:git://github.com/mhammadjaber00/Kothless.git"
-            developerConnection = "scm:git:ssh://git@github.com:mhammadjaber00/Kothless.git"
+            url.set("https://github.com/moyaver/Kothless")
+            connection.set("scm:git:git://github.com/moyaver/Kothless.git")
+            developerConnection.set("scm:git:ssh://git@github.com:moyaver/Kothless.git")
         }
     }
 }
