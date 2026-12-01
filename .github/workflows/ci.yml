@@ -19,16 +19,16 @@ jobs:
     name: Android, JVM, Ktor E2E & iOS Compile
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run unit + HTTP E2E tests and compile Android & iOS targets
         run: >
@@ -47,16 +47,16 @@ jobs:
     name: iOS Simulator Tests
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run iOS Simulator tests
         run: ./gradlew :library:iosSimulatorArm64Test :kothless-ktor:compileTestKotlinIosSimulatorArm64

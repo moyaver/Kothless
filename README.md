@@ -1,5 +1,8 @@
 # Kothless
 
+[![CI](https://github.com/moyaver/Kothless/actions/workflows/ci.yml/badge.svg)](https://github.com/moyaver/Kothless/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 **Hardware-backed RFC 9449 DPoP & ECDSA P-256 device-bound signing for Kotlin Multiplatform.**
 
 Kothless gives Android, iOS, and JVM backend targets a focused, zero-bloat Kotlin API for generating **non-extractable NIST P-256 (`secp256r1`) keys** inside hardware security modules (**Android Keystore StrongBox/TEE** and **Apple Secure Enclave**), issuing **RFC 9449 DPoP (`dpop+jwt`, `ES256`)** proofs or challenge signatures, and verifying them identically on your JVM server.
