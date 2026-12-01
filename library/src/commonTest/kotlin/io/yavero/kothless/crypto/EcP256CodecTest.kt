@@ -31,21 +31,29 @@ class EcP256CodecTest {
     }
 
     @Test
-    fun publicKeyMaterialNormalizesPemAndJwk() {
+    fun publicKeyMaterialNormalizesPemRfc7638JwkAndThumbprint() {
         val fromX963 = PublicKeyMaterial.fromX963(sampleX963)
         val fromSpki = PublicKeyMaterial.fromSpkiBase64Url(fromX963.spkiBase64Url())
 
         assertEquals(fromX963, fromSpki)
         assertEquals(fromX963.x963Base64Url(), fromSpki.x963Base64Url())
+        assertEquals(fromX963.jwkThumbprint(), fromSpki.jwkThumbprint())
 
         val pem = fromX963.toPem()
         assertTrue(pem.startsWith("-----BEGIN PUBLIC KEY-----\n"))
         assertTrue(pem.endsWith("\n-----END PUBLIC KEY-----"))
 
+        // RFC 7638 requires strict lexicographical order: crv, kty, x, y with zero whitespace
         val jwk = fromX963.toJwkJson()
-        assertTrue(jwk.contains(""""kty":"EC""""))
-        assertTrue(jwk.contains(""""crv":"P-256""""))
-        assertTrue(jwk.contains(""""x":"axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY""""))
+        val expectedX = "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY"
+        val expectedY = "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+        assertEquals(
+            """{"crv":"P-256","kty":"EC","x":"$expectedX","y":"$expectedY"}""",
+            jwk,
+        )
+
+        val fromJwk = PublicKeyMaterial.fromJwkCoordinates(expectedX, expectedY)
+        assertEquals(fromX963, fromJwk)
     }
 
     @Test
@@ -60,6 +68,9 @@ class EcP256CodecTest {
         val badSpki = EcP256Codec.x963ToSpkiDer(sampleX963).apply { this[10] = 0x00 }
         assertFailsWith<KothlessException.EncodingException> {
             EcP256Codec.spkiDerToX963(badSpki)
+        }
+        assertFailsWith<KothlessException.EncodingException> {
+            PublicKeyMaterial.fromJwkCoordinates("AAAA", "BBBB")
         }
     }
 }

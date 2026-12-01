@@ -60,7 +60,31 @@ public object EcP256Codec {
     }
 
     /**
-     * Formats an X9.63 P-256 public key as a standard PEM SubjectPublicKeyInfo block.
+     * Builds a 65-byte uncompressed X9.63 P-256 public key from base64url-encoded JWK `x` and `y` coordinates.
+     */
+    public fun fromJwkCoordinates(xBase64Url: String, yBase64Url: String): ByteArray {
+        val x = decodeBase64Url(xBase64Url)
+        val y = decodeBase64Url(yBase64Url)
+        if (x.size != COORDINATE_LENGTH) {
+            throw KothlessException.EncodingException(
+                "Expected $COORDINATE_LENGTH-byte JWK 'x' coordinate, got ${x.size} bytes.",
+            )
+        }
+        if (y.size != COORDINATE_LENGTH) {
+            throw KothlessException.EncodingException(
+                "Expected $COORDINATE_LENGTH-byte JWK 'y' coordinate, got ${y.size} bytes.",
+            )
+        }
+        val out = ByteArray(X963_LENGTH)
+        out[0] = UNCOMPRESSED_POINT_PREFIX
+        x.copyInto(out, destinationOffset = 1)
+        y.copyInto(out, destinationOffset = 1 + COORDINATE_LENGTH)
+        validateX963(out)
+        return out
+    }
+
+    /**
+     * Formats an X.509 SPKI PEM `PUBLIC KEY` block from an X.509 / X9.63 P-256 public key.
      */
     public fun x963ToPem(x963: ByteArray): String {
         val spki = x963ToSpkiDer(x963)
@@ -70,7 +94,8 @@ public object EcP256Codec {
     }
 
     /**
-     * Formats an X9.63 P-256 public key as an RFC 7517 JSON Web Key (`EC` / `P-256`).
+     * Formats an X9.63 P-256 public key as a canonical RFC 7517 / RFC 7638 JSON Web Key
+     * (`crv`, `kty`, `x`, `y` in exact lexicographic order with no whitespace).
      */
     public fun x963ToJwkJson(x963: ByteArray): String {
         validateX963(x963)
@@ -80,8 +105,14 @@ public object EcP256Codec {
             startIndex = 1 + COORDINATE_LENGTH,
             endIndex = X963_LENGTH,
         )
-        return """{"kty":"EC","crv":"P-256","x":"$x","y":"$y"}"""
+        return """{"crv":"P-256","kty":"EC","x":"$x","y":"$y"}"""
     }
+
+    /**
+     * Computes the RFC 7638 SHA-256 JWK Thumbprint (`jkt`) encoded as base64url without padding.
+     */
+    public fun jwkThumbprint(x963: ByteArray): String =
+        Sha256.base64Url(x963ToJwkJson(x963).encodeToByteArray())
 
     public fun encodeBase64Url(bytes: ByteArray): String = BASE64_URL_NO_PAD.encode(bytes)
 

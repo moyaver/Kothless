@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android-and-jvm:
-    name: Android & JVM
+  android-jvm-and-ios-compile:
+    name: Android, JVM, Ktor E2E & iOS Compile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,12 +30,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run JVM tests and compile Android
-        run: ./gradlew :library:jvmTest :library:compileAndroidMain :library:testAndroidHostTest
+      - name: Run unit + HTTP E2E tests and compile Android & iOS targets
+        run: >
+          ./gradlew
+          :library:jvmTest
+          :library:testAndroidHostTest
+          :library:compileAndroidMain
+          :library:compileKotlinIosArm64
+          :library:compileTestKotlinIosSimulatorArm64
+          :kothless-ktor:jvmTest
+          :kothless-ktor:testAndroidHostTest
+          :kothless-ktor:compileAndroidMain
+          :kothless-ktor:compileKotlinIosArm64
 
-  ios:
-    name: iOS (arm64 & Simulator)
-    runs-on: macos-latest
+  ios-simulator-tests:
+    name: iOS Simulator Tests
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -48,5 +58,5 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Compile iosArm64 and run iosSimulatorArm64Test
-        run: ./gradlew :library:compileKotlinIosArm64 :library:iosSimulatorArm64Test
+      - name: Run iOS Simulator tests
+        run: ./gradlew :library:iosSimulatorArm64Test :kothless-ktor:compileTestKotlinIosSimulatorArm64

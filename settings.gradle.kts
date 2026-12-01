@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "kothless"
 include(":library")
+include(":kothless-ktor")

@@ -25,8 +25,11 @@ public class PublicKeyMaterial private constructor(
     /** Standard PEM `PUBLIC KEY` representation. */
     public fun toPem(): String = EcP256Codec.x963ToPem(x963Bytes)
 
-    /** RFC 7517 JSON Web Key (`kty: EC`, `crv: P-256`) representation. */
+    /** Canonical RFC 7517 / RFC 7638 JSON Web Key (`crv`, `kty`, `x`, `y`) representation. */
     public fun toJwkJson(): String = EcP256Codec.x963ToJwkJson(x963Bytes)
+
+    /** RFC 7638 SHA-256 JWK Thumbprint (`jkt`) encoded as base64url without padding. */
+    public fun jwkThumbprint(): String = EcP256Codec.jwkThumbprint(x963Bytes)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -36,7 +39,7 @@ public class PublicKeyMaterial private constructor(
 
     override fun hashCode(): Int = x963Bytes.contentHashCode()
 
-    override fun toString(): String = "PublicKeyMaterial(spkiBase64Url=${spkiBase64Url()})"
+    override fun toString(): String = "PublicKeyMaterial(jkt=${jwkThumbprint()})"
 
     public companion object {
         /** Creates [PublicKeyMaterial] from a 91-byte X.509 SPKI DER P-256 public key. */
@@ -52,6 +55,10 @@ public class PublicKeyMaterial private constructor(
             val spki = EcP256Codec.x963ToSpkiDer(x963Copy)
             return PublicKeyMaterial(spki, x963Copy)
         }
+
+        /** Creates [PublicKeyMaterial] from base64url-encoded JWK `x` and `y` coordinates. */
+        public fun fromJwkCoordinates(xBase64Url: String, yBase64Url: String): PublicKeyMaterial =
+            fromX963(EcP256Codec.fromJwkCoordinates(xBase64Url, yBase64Url))
 
         /** Decodes [PublicKeyMaterial] from a base64url-encoded 91-byte SPKI DER key. */
         public fun fromSpkiBase64Url(encoded: String): PublicKeyMaterial =

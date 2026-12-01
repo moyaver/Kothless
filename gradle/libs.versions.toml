@@ -2,6 +2,7 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
+ktor = "3.6.2"
 vanniktech = "0.37.0"
 android-compileSdk = "36"
 android-minSdk = "26"
@@ -10,6 +11,8 @@ android-minSdk = "26"
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 
 [plugins]
 androidKmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
